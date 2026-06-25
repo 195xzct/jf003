@@ -1,0 +1,2658 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>积分商城后台原型</title>
+  <style>
+    :root {
+      --bg: #F7F8FA;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #6B7280;
+      --assist: #9CA3AF;
+      --line: #E5E7EB;
+      --brand: #22C55E;
+      --brand-dark: #16A34A;
+      --brand-soft: #DCFCE7;
+      --green: #22C55E;
+      --green-soft: #DCFCE7;
+      --amber: #F59E0B;
+      --amber-soft: #FEF3C7;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --blue: #3B82F6;
+      --blue-soft: #DBEAFE;
+      --violet: #8B5CF6;
+      --violet-soft: #f0edff;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #1C2333;
+      color: #e5e7eb;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      padding: 10px 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 0;
+      color: #aab3c2;
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      background: transparent;
+      text-align: left;
+      min-height: 44px;
+      position: relative;
+    }
+
+    .nav button.active {
+      color: #fff;
+      background: #2D3A50;
+    }
+
+    .nav button.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--brand);
+    }
+
+    .nav .badge {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      background: #334155;
+      color: #dbeafe;
+      font-size: 12px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 68px;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .topbar p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+      color: #fff;
+    }
+
+    .btn.danger {
+      color: var(--red);
+      border-color: #f4c7c3;
+      background: #fff;
+    }
+
+    .content {
+      padding: 24px 28px 36px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    #dashboardView {
+      display: grid;
+      gap: 18px;
+    }
+
+    #dashboardView.hidden {
+      display: none !important;
+    }
+
+    #productsView {
+      display: grid;
+      gap: 14px;
+    }
+
+    #productsView.hidden {
+      display: none !important;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 112px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .metric:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .metric.alert::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      display: block;
+      margin: 10px 0 4px;
+      font-size: 28px;
+    }
+
+    .metric small {
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .metric.warn small { color: var(--amber); }
+    .metric.alert small { color: var(--red); }
+
+    .toolbar, .workbench, .drawer, .empty-state {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .product-page-head {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .product-page-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .product-board {
+      overflow: hidden;
+    }
+
+    .product-toolbar {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #eef1f5;
+      flex-wrap: wrap;
+    }
+
+    .product-toolbar input,
+    .product-toolbar select {
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 14px;
+      min-width: 146px;
+      outline: none;
+    }
+
+    .product-toolbar input {
+      width: 290px;
+    }
+
+    .product-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #f3f4f6;
+      font-size: 22px;
+      flex: 0 0 auto;
+    }
+
+    .points-price {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .points-price.violet {
+      color: #6152c4;
+    }
+
+    .stock-low {
+      color: #f97316;
+      font-weight: 600;
+      position: relative;
+      cursor: help;
+    }
+
+    .stock-low:hover::after {
+      content: "库存不足，建议及时补货";
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #111827;
+      color: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 8;
+    }
+
+    .text-action {
+      padding: 0;
+      background: transparent;
+      color: #15803d;
+      min-height: auto;
+    }
+
+    .text-action.danger {
+      color: #b42318;
+    }
+
+    .text-action.muted {
+      color: #9aa4b2;
+    }
+
+    .table-footer {
+      min-height: 58px;
+      border-top: 1px solid #eef1f5;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pager button,
+    .pager strong {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+    }
+
+    .pager strong {
+      border-color: #159947;
+      background: #159947;
+      color: #fff;
+    }
+
+    .toolbar {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(140px, 180px)) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .field {
+      position: relative;
+    }
+
+    .field label {
+      display: block;
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(23, 92, 211, 0.12);
+    }
+
+    .workbench {
+      overflow: hidden;
+    }
+
+    .section-head {
+      min-height: 58px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .section-head p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background: #eef2f7;
+      gap: 2px;
+    }
+
+    .segmented button {
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      background: transparent;
+      color: #526173;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    #ordersView table {
+      min-width: 1480px;
+    }
+
+    .status-map {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 20px 16px;
+      border-bottom: 1px solid #eef1f5;
+    }
+
+    .status-map article {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fbfcfe;
+    }
+
+    .status-map b {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .status-map span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #eef1f5;
+      text-align: left;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #596779;
+      background: #fbfcfe;
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background: #f9fbff;
+    }
+
+    .new-row td {
+      animation: rowFlash 2.4s ease;
+    }
+
+    @keyframes rowFlash {
+      0% { background: #DCFCE7; }
+      100% { background: transparent; }
+    }
+
+    #productTable .row-actions {
+      opacity: 0.45;
+      transition: opacity 0.18s ease;
+    }
+
+    #productTable tr:hover .row-actions {
+      opacity: 1;
+    }
+
+    .name-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+    }
+
+    .thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .thumb.service { background: #0f766e; }
+    .thumb.goods { background: #b54708; }
+    .thumb.coupon { background: #6d4aff; }
+
+    .sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .tag.blue { color: var(--brand); background: var(--brand-soft); }
+    .tag.green { color: var(--green); background: var(--green-soft); }
+    .tag.amber { color: var(--amber); background: var(--amber-soft); }
+    .tag.red { color: var(--red); background: var(--red-soft); }
+    .tag.violet { color: var(--violet); background: var(--violet-soft); }
+    .tag.cyan { color: #0891b2; background: #cffafe; }
+    .tag.gray { color: #475467; background: #eef2f7; }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: #eef2f7;
+      overflow: hidden;
+      min-width: 150px;
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      width: var(--value, 50%);
+      border-radius: inherit;
+      background: var(--brand);
+    }
+
+    .receipt-thumb {
+      width: 48px;
+      height: 36px;
+      border-radius: 6px;
+      display: inline-grid;
+      place-items: center;
+      background: #f3f4f6;
+      border: 1px solid var(--line);
+      font-size: 18px;
+    }
+
+    .risk-note {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .user-summary {
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .profile-card,
+    .asset-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 800;
+      font-size: 20px;
+      flex: 0 0 auto;
+    }
+
+    .profile-card h3 {
+      margin: 0 0 5px;
+      font-size: 18px;
+    }
+
+    .profile-card p,
+    .asset-card span {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .asset-card strong {
+      display: block;
+      margin: 8px 0 3px;
+      font-size: 26px;
+    }
+
+    .asset-card small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .user-detail {
+      display: grid;
+      gap: 18px;
+    }
+
+    .user-detail.hidden,
+    .user-list.hidden {
+      display: none !important;
+    }
+
+    .detail-tabs {
+      display: grid;
+      gap: 18px;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #334155;
+      display: inline-grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .icon-btn:hover::after {
+      content: attr(aria-label);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .dashboard-section {
+      display: grid;
+      gap: 12px;
+    }
+
+    .dashboard-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dashboard-section-title h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .dashboard-section-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .priority-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .priority-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      min-height: 156px;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+
+    .priority-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .priority-card header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .priority-card strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .priority-card .meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .priority-card footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rule-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 118px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rule-card .rule-detail {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: 0.18s ease;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--brand-dark);
+      color: #fff;
+    }
+
+    .rule-card:hover .rule-detail {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .rule-card b {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      margin-bottom: 10px;
+    }
+
+    .rule-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .rule-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .timeline {
+      padding: 24px 34px 28px;
+      display: grid;
+      gap: 26px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .step i {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-style: normal;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .step span {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.75;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .decision {
+      background: var(--panel);
+      border: 1px solid #f3c2b7;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 128px;
+    }
+
+    .decision strong {
+      display: block;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+
+    .decision p {
+      margin: 0;
+      color: #71311f;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 20;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      width: min(520px, calc(100vw - 28px));
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 21;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(104%);
+      transition: transform 280ms ease-out;
+      border-radius: 0;
+      pointer-events: none;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .drawer-header {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .drawer-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .drawer-header p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .drawer-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-section-title {
+      grid-column: 1 / -1;
+      margin: 4px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid #eef1f5;
+      color: #344054;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .form-section-title:first-child {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .form-grid .wide {
+      grid-column: 1 / -1;
+    }
+
+    .upload-box {
+      min-height: 108px;
+      border: 1px dashed #b9c4d0;
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 12px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      color: #526173;
+    }
+
+    .upload-box strong {
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .upload-box span {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .drawer-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: auto;
+      background: #fbfcfe;
+    }
+
+    .audit {
+      border: 1px solid #eef1f5;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfe;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      top: 24px;
+      transform: translateY(-12px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--green);
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      transition: 0.2s ease;
+      z-index: 30;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error { background: var(--red); }
+    .toast.info { background: var(--blue); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(480px, 100%);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+
+    .modal.wide { width: min(600px, 100%); }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+      padding: 18px;
+    }
+
+    .modal-header {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .modal-body {
+      color: var(--muted);
+      line-height: 1.7;
+      display: grid;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1120px) {
+      .app {
+        grid-template-columns: 76px minmax(0, 1fr);
+      }
+
+      .brand h1, .brand p, .nav span.label, .sidebar-footer {
+        display: none;
+      }
+
+      .nav button {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+
+      .nav .badge {
+        display: none;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .metrics, .decision-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .user-summary {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .panels {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        padding: 8px;
+      }
+
+      .brand, .sidebar-footer {
+        display: none;
+      }
+
+      .nav {
+        display: flex;
+        overflow-x: auto;
+      }
+
+      .nav button {
+        min-width: 54px;
+      }
+
+      .topbar {
+        height: auto;
+        align-items: flex-start;
+        padding: 16px;
+        flex-direction: column;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .metrics, .toolbar, .decision-grid, .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .user-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .priority-grid,
+      .rules-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+      }
+
+      .timeline {
+        padding: 18px;
+        gap: 18px;
+      }
+
+      .status-map {
+        grid-template-columns: 1fr;
+      }
+
+      .step {
+        grid-template-columns: 42px 1fr;
+        gap: 12px;
+      }
+
+      .step i {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+      }
+
+      .step strong {
+        font-size: 18px;
+        margin-bottom: 6px;
+      }
+
+      .step span {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>积分商城后台</h1>
+        <p>三个半医生养老平台</p>
+      </div>
+      <nav class="nav" aria-label="后台模块">
+        <button class="active" data-view="dashboard"><b>⌂</b><span class="label">总览</span><span class="badge">3</span></button>
+        <button data-view="products"><b>□</b><span class="label">商品管理</span><span class="badge">5</span></button>
+        <button data-view="orders"><b>≡</b><span class="label">订单管理</span><span class="badge">7</span></button>
+        <button data-view="points"><b>＋</b><span class="label">积分记录</span><span class="badge">42</span></button>
+        <button data-view="users"><b>◎</b><span class="label">用户资产</span><span class="badge">3</span></button>
+        <button data-view="merchants"><b>🏪</b><span class="label">商家管理</span><span class="badge">2</span></button>
+        <button data-view="settings"><b>⚙</b><span class="label">权限与规则</span><span class="badge">2</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        当前角色：运营<br>
+        取消订单、同步异常均进入审计日志。
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">运营总览</h2>
+          <p id="pageSubtitle">商品、订单、积分三条线的待办入口</p>
+        </div>
+        <div class="actions" id="topActions"></div>
+      </header>
+
+      <section class="content">
+        <div class="view" id="dashboardView">
+          <div class="metrics">
+            <div class="metric">
+              <span>上架商品</span>
+              <strong>5</strong>
+              <small>上门服务 2 · 远方好物 2 · 优惠券 1</small>
+            </div>
+            <div class="metric warn">
+              <span>待处理订单</span>
+              <strong>7</strong>
+              <small>待安排 3 · 待发货 4</small>
+            </div>
+            <div class="metric">
+              <span>新增积分</span>
+              <strong>12,450</strong>
+              <small>较昨日 +8.6%</small>
+            </div>
+            <div class="metric alert">
+              <span>异常待确认</span>
+              <strong>2</strong>
+              <small>退款退积分 1 · 库存异常 1</small>
+            </div>
+          </div>
+          <div class="panels">
+            <section class="dashboard-section">
+              <div class="dashboard-section-title">
+                <div>
+                  <h3>今日优先处理</h3>
+                  <p>只展示需要运营关注的事项</p>
+                </div>
+                <button class="btn" data-view-jump="orders">查看订单管理</button>
+              </div>
+              <div class="priority-grid">
+                <article class="priority-card">
+                  <header>
+                    <div>
+                      <strong>JH20260529001</strong>
+                      <div class="meta">上门理发服务 · 等待 3 小时</div>
+                    </div>
+                    <span class="tag amber">同步待确认</span>
+                  </header>
+                  <div class="meta">已自动同步助老微站，需查看微站服务单状态。</div>
+                  <footer>
+                    <span class="tag green">上门服务</span>
+                    <button class="btn" data-open="service">同步详情</button>
+                  </footer>
+                </article>
+                <article class="priority-card">
+                  <header>
+                    <div>
+                      <strong>JH20260529002</strong>
+                      <div class="meta">远方健康礼盒 · 等待 6 小时</div>
+                    </div>
+                    <span class="tag amber">发货中</span>
+                  </header>
+                  <div class="meta">已推送第三方发货系统，需关注物流回传。</div>
+                  <footer>
+                    <span class="tag amber">远方好物</span>
+                    <button class="btn" data-open="ship">发货单</button>
+                  </footer>
+                </article>
+                <article class="priority-card">
+                  <header>
+                    <div>
+                      <strong>JH20260528018</strong>
+                      <div class="meta">护理服务满减券 · 等待 1 小时</div>
+                    </div>
+                    <span class="tag blue">待核销</span>
+                  </header>
+                  <div class="meta">券码已生成，运营可查看券码与核销状态。</div>
+                  <footer>
+                    <span class="tag violet">优惠券</span>
+                    <button class="btn" data-open="coupon">查看券码</button>
+                  </footer>
+                </article>
+              </div>
+            </section>
+
+            <section class="dashboard-section">
+              <div class="dashboard-section-title">
+                <div>
+                  <h3>业务规则</h3>
+                  <p>后台首页只保留运营判断需要的关键规则</p>
+                </div>
+              </div>
+              <div class="rules-grid">
+                <article class="rule-card" data-rule="商品上架"><b>1</b><strong>商品上架</strong><p>补齐基础信息、图片、积分+现金价格、库存和展示配置后可上架。</p><button class="rule-detail">查看详情</button></article>
+                <article class="rule-card" data-rule="兑换履约"><b>2</b><strong>兑换履约</strong><p>上门服务同步微站，远方好物推送第三方发货，优惠券生成券码。</p><button class="rule-detail">查看详情</button></article>
+                <article class="rule-card" data-rule="积分流水"><b>3</b><strong>积分流水</strong><p>积分来源由系统记录，兑换商品自动扣除对应积分。</p><button class="rule-detail">查看详情</button></article>
+                <article class="rule-card" data-rule="异常闭环"><b>4</b><strong>异常闭环</strong><p>订单取消退回积分；已有订单的商品只能下架。</p><button class="rule-detail">查看详情</button></article>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="view hidden" id="productsView">
+          <section class="workbench product-board">
+            <div class="product-toolbar">
+              <input data-filter="product" placeholder="搜索商品名称...">
+              <select><option>全部分类</option><option>上门服务</option><option>远方好物</option><option>优惠券</option></select>
+              <select><option>全部状态</option><option>上架中</option><option>已下架</option><option>已抢光</option></select>
+              <select><option>全部地区</option><option>已开通</option><option>未开通</option><option>通用</option></select>
+            </div>
+            <div class="table-wrap">
+              <table id="productTable">
+                <thead>
+                  <tr>
+                    <th>商品</th>
+                    <th>分类</th>
+                    <th>适用地区</th>
+                    <th>兑换价格</th>
+                    <th>库存</th>
+                    <th>已兑换</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><div class="name-cell"><div class="product-thumb">🏠</div><div><strong>探访关爱 · 1次</strong><div class="sub">上门约2小时，含健康检测+家书</div></div></div></td>
+                    <td>上门服务</td>
+                    <td><span class="tag green">已开通</span></td>
+                    <td><span class="points-price">380分+1元</span></td>
+                    <td>不限量</td>
+                    <td>238</td>
+                    <td><span class="tag green">上架中</span></td>
+                    <td><div class="row-actions"><button class="text-action" data-open="product">编辑</button><button class="text-action danger">下架</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="name-cell"><div class="product-thumb">🍲</div><div><strong>送餐陪食 · 1次</strong><div class="sub">上门烹饪，陪同进食</div></div></div></td>
+                    <td>上门服务</td>
+                    <td><span class="tag green">已开通</span></td>
+                    <td><span class="points-price">800分+1元</span></td>
+                    <td>不限量</td>
+                    <td>92</td>
+                    <td><span class="tag green">上架中</span></td>
+                    <td><div class="row-actions"><button class="text-action" data-open="product">编辑</button><button class="text-action danger">下架</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="name-cell"><div class="product-thumb">🌾</div><div><strong>有机大米 · 5斤</strong><div class="sub">产地直供，顺丰包邮</div></div></div></td>
+                    <td>远方好物</td>
+                    <td><span class="tag amber">未开通</span></td>
+                    <td><span class="points-price">380分+9.9元</span></td>
+                    <td><span class="stock-low">12 ⚠ 低</span></td>
+                    <td>88</td>
+                    <td><span class="tag green">上架中</span></td>
+                    <td><div class="row-actions"><button class="text-action" data-open="product">编辑</button><button class="text-action danger">下架</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="name-cell"><div class="product-thumb">🍯</div><div><strong>手工土蜂蜜 · 500g</strong><div class="sub">农家纯天然，顺丰包邮</div></div></div></td>
+                    <td>远方好物</td>
+                    <td><span class="tag amber">未开通</span></td>
+                    <td><span class="points-price">500分+9.9元</span></td>
+                    <td>56</td>
+                    <td>34</td>
+                    <td><span class="tag green">上架中</span></td>
+                    <td><div class="row-actions"><button class="text-action" data-open="product">编辑</button><button class="text-action danger">下架</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="name-cell"><div class="product-thumb">🎫</div><div><strong>平台9折优惠券</strong><div class="sub">全平台通用，有效期30天</div></div></div></td>
+                    <td>优惠券</td>
+                    <td><span class="tag blue">通用</span></td>
+                    <td><span class="points-price violet">100分+0元</span></td>
+                    <td>不限量</td>
+                    <td>512</td>
+                    <td><span class="tag green">上架中</span></td>
+                    <td><div class="row-actions"><button class="text-action" data-open="product">编辑</button><button class="text-action danger">下架</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <span>共 5 件商品</span>
+              <div class="pager">
+                <button>‹</button>
+                <strong>1</strong>
+                <button>›</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="view hidden" id="ordersView">
+          <section class="toolbar">
+            <div class="field"><label>搜索订单</label><input placeholder="订单号、用户手机号、商品名"></div>
+            <div class="field"><label>订单类型</label><select><option>全部类型</option><option>上门服务</option><option>远方好物</option><option>优惠券</option></select></div>
+            <div class="field"><label>支付状态</label><select><option>全部支付状态</option><option>未支付</option><option>支付中</option><option>支付成功</option><option>已退款</option><option>已关闭</option><option>已撤销</option><option>支付失败</option></select></div>
+            <div class="field"><label>履约状态</label><select><option>全部履约状态</option><option>未履约</option><option>待安排</option><option>待发货</option><option>已发货</option><option>待核销</option><option>已核销</option><option>已完成</option><option>履约异常</option></select></div>
+            <div class="field"><label>时间范围</label><select><option>近 7 天</option><option>近 30 天</option><option>本月</option></select></div>
+            <button class="btn">导出</button>
+          </section>
+
+          <section class="workbench">
+            <div class="section-head">
+              <div>
+                <h3>订单管理</h3>
+                <p>跟进积分扣减、现金支付、履约同步、退款售后和异常退积分</p>
+              </div>
+              <div class="segmented">
+                <button class="active">待履约</button>
+                <button>待支付</button>
+                <button>支付异常</button>
+                <button>履约中</button>
+                <button>物流中</button>
+                <button>退款售后</button>
+                <button>已完成</button>
+                <button>异常</button>
+              </div>
+            </div>
+            <div class="status-map">
+              <article><b>支付状态</b><span>未支付、支付中、支付成功、已退款、已关闭、已撤销、支付失败</span></article>
+              <article><b>履约状态</b><span>上门服务看微站同步与服务单，远方好物看发货与物流，优惠券看券码与核销</span></article>
+              <article><b>售后状态</b><span>取消、退款中、退款成功、退积分成功、退积分异常分开记录</span></article>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>订单号</th>
+                    <th>用户</th>
+                    <th>商品</th>
+                    <th>消耗积分</th>
+                    <th>支付金额</th>
+                    <th>类型</th>
+                    <th>下单时间</th>
+                    <th>支付状态</th>
+                    <th>履约状态</th>
+                    <th>售后状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>JH20260529001</strong><div class="sub">微站服务单 WS-SRV-018</div></td>
+                    <td>陈阿姨家属<br><span class="sub">138****6089</span></td>
+                    <td><strong>上门理发服务</strong><div class="sub">1次</div></td>
+                    <td>1,200</td>
+                    <td>1.00元</td>
+                    <td><span class="tag green">上门服务</span></td>
+                    <td>2026-05-29 09:40</td>
+                    <td><span class="tag green">支付成功</span></td>
+                    <td><span class="tag amber">待安排</span></td>
+                    <td><span class="tag gray">无售后</span></td>
+                    <td><div class="row-actions"><button class="btn" data-open="service">同步详情</button><button class="btn danger" data-open="cancel">取消</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260529002</strong><div class="sub">第三方发货单 SHIP-2218</div></td>
+                    <td>王先生<br><span class="sub">159****3201</span></td>
+                    <td><strong>远方健康礼盒</strong><div class="sub">1盒</div></td>
+                    <td>2,800</td>
+                    <td>9.90元</td>
+                    <td><span class="tag amber">远方好物</span></td>
+                    <td>2026-05-29 06:14</td>
+                    <td><span class="tag green">支付成功</span></td>
+                    <td><span class="tag amber">待发货</span></td>
+                    <td><span class="tag gray">无售后</span></td>
+                    <td><div class="row-actions"><button class="btn" data-open="ship">发货单</button><button class="btn danger" data-open="cancel">取消</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260528018</strong><div class="sub">券码 HL20260529-8Q71</div></td>
+                    <td>李女士<br><span class="sub">136****9172</span></td>
+                    <td><strong>护理服务满减券</strong><div class="sub">1张</div></td>
+                    <td>500</td>
+                    <td>0.00元</td>
+                    <td><span class="tag violet">优惠券</span></td>
+                    <td>2026-05-28 20:10</td>
+                    <td><span class="tag green">支付成功</span></td>
+                    <td><span class="tag blue">待核销</span></td>
+                    <td><span class="tag gray">无售后</span></td>
+                    <td><div class="row-actions"><button class="btn" data-open="coupon">查看券码</button><button class="btn">标记核销</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260528015</strong><div class="sub">支付单 PAY-9057</div></td>
+                    <td>刘女士<br><span class="sub">137****0192</span></td>
+                    <td><strong>手工土蜂蜜 · 500g</strong><div class="sub">1瓶</div></td>
+                    <td>500</td>
+                    <td>9.90元</td>
+                    <td><span class="tag amber">远方好物</span></td>
+                    <td>2026-05-28 18:36</td>
+                    <td><span class="tag amber">未支付</span></td>
+                    <td><span class="tag gray">未履约</span></td>
+                    <td><span class="tag gray">无售后</span></td>
+                    <td><div class="row-actions"><button class="btn">催付</button><button class="btn danger" data-open="cancel">关闭</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260527009</strong><div class="sub">退款单 RF-1022</div></td>
+                    <td>赵先生<br><span class="sub">135****8821</span></td>
+                    <td><strong>探访关爱 · 1次</strong><div class="sub">1次</div></td>
+                    <td>380</td>
+                    <td>1.00元</td>
+                    <td><span class="tag green">上门服务</span></td>
+                    <td>2026-05-27 11:25</td>
+                    <td><span class="tag red">已退款</span></td>
+                    <td><span class="tag red">服务取消</span></td>
+                    <td><span class="tag red">退款中</span></td>
+                    <td><div class="row-actions"><button class="btn" data-open="cancel">退款详情</button><button class="btn">重试退分</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260526021</strong><div class="sub">物流单 SF1048</div></td>
+                    <td>周先生<br><span class="sub">188****2306</span></td>
+                    <td><strong>有机大米 · 5斤</strong><div class="sub">1袋</div></td>
+                    <td>380</td>
+                    <td>9.90元</td>
+                    <td><span class="tag amber">远方好物</span></td>
+                    <td>2026-05-26 16:03</td>
+                    <td><span class="tag green">支付成功</span></td>
+                    <td><span class="tag cyan">已发货</span></td>
+                    <td><span class="tag gray">无售后</span></td>
+                    <td><div class="row-actions"><button class="btn" data-open="ship">物流详情</button><button class="btn">确认完成</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260525008</strong><div class="sub">券码 HL20260525-2K09</div></td>
+                    <td>孙女士<br><span class="sub">136****2280</span></td>
+                    <td><strong>平台9折优惠券</strong><div class="sub">1张</div></td>
+                    <td>100</td>
+                    <td>0.00元</td>
+                    <td><span class="tag violet">优惠券</span></td>
+                    <td>2026-05-25 09:16</td>
+                    <td><span class="tag green">支付成功</span></td>
+                    <td><span class="tag green">已核销</span></td>
+                    <td><span class="tag gray">无售后</span></td>
+                    <td><div class="row-actions"><button class="btn" data-open="coupon">查看券码</button><button class="btn">订单详情</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260524019</strong><div class="sub">支付单 PAY-8841</div></td>
+                    <td>吴先生<br><span class="sub">139****7760</span></td>
+                    <td><strong>送餐陪食 · 1次</strong><div class="sub">1次</div></td>
+                    <td>800</td>
+                    <td>1.00元</td>
+                    <td><span class="tag green">上门服务</span></td>
+                    <td>2026-05-24 13:08</td>
+                    <td><span class="tag amber">支付中</span></td>
+                    <td><span class="tag gray">未履约</span></td>
+                    <td><span class="tag gray">无售后</span></td>
+                    <td><div class="row-actions"><button class="btn">查单</button><button class="btn danger">关闭</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260523007</strong><div class="sub">支付单 PAY-7702</div></td>
+                    <td>何女士<br><span class="sub">158****6509</span></td>
+                    <td><strong>远方健康礼盒</strong><div class="sub">1盒</div></td>
+                    <td>2,800</td>
+                    <td>9.90元</td>
+                    <td><span class="tag amber">远方好物</span></td>
+                    <td>2026-05-23 21:32</td>
+                    <td><span class="tag red">支付失败</span></td>
+                    <td><span class="tag gray">未履约</span></td>
+                    <td><span class="tag red">待释放积分</span></td>
+                    <td><div class="row-actions"><button class="btn">查单</button><button class="btn">释放积分</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JH20260522003</strong><div class="sub">支付单 PAY-6628</div></td>
+                    <td>郑先生<br><span class="sub">150****3982</span></td>
+                    <td><strong>有机大米 · 5斤</strong><div class="sub">1袋</div></td>
+                    <td>380</td>
+                    <td>9.90元</td>
+                    <td><span class="tag amber">远方好物</span></td>
+                    <td>2026-05-22 10:02</td>
+                    <td><span class="tag gray">已关闭</span></td>
+                    <td><span class="tag gray">未履约</span></td>
+                    <td><span class="tag green">积分已释放</span></td>
+                    <td><div class="row-actions"><button class="btn">订单详情</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="view hidden" id="pointsView">
+          <section class="toolbar">
+            <div class="field"><label>搜索用户</label><input placeholder="手机号、用户昵称、用户 ID"></div>
+            <div class="field"><label>积分来源</label><select><option>全部来源</option><option>绑定父母</option><option>首次购买服务</option><option>查看家书</option><option>上传小票</option><option>兑换扣除</option><option>退款退积分</option></select></div>
+            <div class="field"><label>变动类型</label><select><option>全部</option><option>增加</option><option>扣除</option></select></div>
+            <div class="field"><label>时间范围</label><select><option>近 7 天</option><option>近 30 天</option><option>本月</option></select></div>
+            <button class="btn">导出</button>
+          </section>
+
+          <section class="workbench">
+            <div class="section-head">
+              <div>
+                <h3>积分明细</h3>
+                <p>互助养老积分流水，含可用、消耗、冻结和退回记录</p>
+              </div>
+              <button class="btn">导出流水</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>用户</th>
+                    <th>积分变动</th>
+                    <th>来源类型</th>
+                    <th>来源说明</th>
+                    <th>时间</th>
+                    <th>操作人</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>周女士<br><span class="sub">135****8821</span></td>
+                    <td><span class="points-price">+500</span></td>
+                    <td><span class="tag violet">绑定父母</span></td>
+                    <td>首次绑定父母信息，终身一次</td>
+                    <td>2026-06-15 10:24</td>
+                    <td>系统</td>
+                  </tr>
+                  <tr>
+                    <td>赵先生<br><span class="sub">137****1208</span></td>
+                    <td><span class="points-price">+398</span></td>
+                    <td><span class="tag blue">首次购买服务</span></td>
+                    <td>购买服务包，按实付金额 1元=1分</td>
+                    <td>2026-06-14 09:28</td>
+                    <td>系统</td>
+                  </tr>
+                  <tr>
+                    <td>刘女士<br><span class="sub">186****7100</span></td>
+                    <td><span class="points-price">+86</span></td>
+                    <td><span class="tag cyan">上传小票</span></td>
+                    <td>春江大药房小票审核通过</td>
+                    <td>2026-06-13 18:02</td>
+                    <td>系统</td>
+                  </tr>
+                  <tr>
+                    <td>陈阿姨家属<br><span class="sub">138****6089</span></td>
+                    <td><span class="points-price">+10</span></td>
+                    <td><span class="tag green">查看家书</span></td>
+                    <td>首次查看 6月关爱家书</td>
+                    <td>2026-06-12 13:18</td>
+                    <td>系统</td>
+                  </tr>
+                  <tr>
+                    <td>王先生<br><span class="sub">159****3201</span></td>
+                    <td><span class="tag red">-2,800</span></td>
+                    <td><span class="tag red">兑换扣除</span></td>
+                    <td>远方健康礼盒</td>
+                    <td>2026-05-29 06:14</td>
+                    <td>系统</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="view hidden" id="usersView">
+          <div class="user-list" id="userListPanel">
+            <section class="toolbar">
+              <div class="field"><label>搜索用户</label><input placeholder="手机号、昵称、用户ID"></div>
+              <div class="field"><label>积分状态</label><select><option>全部用户</option><option>有可用积分</option><option>近30天有变动</option></select></div>
+              <div class="field"><label>优惠券状态</label><select><option>全部</option><option>有待使用券</option><option>有已使用券</option><option>有已过期券</option></select></div>
+              <div class="field"><label>用户来源</label><select><option>全部来源</option><option>邀请注册</option><option>购买服务</option><option>自然注册</option></select></div>
+              <button class="btn">查询</button>
+            </section>
+
+            <section class="workbench">
+              <div class="section-head">
+                <div>
+                  <h3>用户资产列表</h3>
+                  <p>按用户维度查询积分余额、订单记录和优惠券状态</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>用户</th>
+                      <th>手机号</th>
+                      <th>可用积分</th>
+                      <th>累计获得</th>
+                      <th>累计消耗</th>
+                      <th>冻结中</th>
+                      <th>优惠券</th>
+                      <th>最近变动</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>陈阿姨家属</strong><div class="sub">UID 100238 · 上海浦东</div></td>
+                      <td>138****6089</td>
+                      <td>3,680</td>
+                      <td>5,180</td>
+                      <td>1,500</td>
+                      <td>86</td>
+                      <td><span class="tag blue">2张待使用</span></td>
+                      <td>2026-06-14 18:22</td>
+                      <td><button class="btn" data-user-detail>查看详情</button></td>
+                    </tr>
+                    <tr>
+                      <td><strong>王先生</strong><div class="sub">UID 100421 · 杭州西湖</div></td>
+                      <td>159****3201</td>
+                      <td>860</td>
+                      <td>3,660</td>
+                      <td>2,800</td>
+                      <td>0</td>
+                      <td><span class="tag gray">暂无优惠券</span></td>
+                      <td>2026-06-12 09:10</td>
+                      <td><button class="btn" data-user-detail>查看详情</button></td>
+                    </tr>
+                    <tr>
+                      <td><strong>李女士</strong><div class="sub">UID 100512 · 南京鼓楼</div></td>
+                      <td>136****9172</td>
+                      <td>1,260</td>
+                      <td>1,760</td>
+                      <td>500</td>
+                      <td>628</td>
+                      <td><span class="tag blue">1张待使用</span></td>
+                      <td>2026-06-10 20:18</td>
+                      <td><button class="btn" data-user-detail>查看详情</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="user-detail hidden" id="userDetailPanel">
+            <div class="actions">
+              <button class="btn" id="backToUsers">返回用户列表</button>
+            </div>
+
+            <div class="user-summary">
+              <section class="profile-card">
+                <div class="avatar">陈</div>
+                <div>
+                  <h3>陈阿姨家属</h3>
+                  <p>UID 100238 · 138****6089<br>上海浦东 · 注册时间 2026-04-18</p>
+                </div>
+              </section>
+              <section class="asset-card">
+                <span>可用积分</span>
+                <strong>3,680</strong>
+                <small>近30天 +700 / -880</small>
+              </section>
+              <section class="asset-card">
+                <span>累计获得</span>
+                <strong>5,180</strong>
+                <small>含绑定父母、小票、购买服务</small>
+              </section>
+              <section class="asset-card">
+                <span>冻结中</span>
+                <strong>86</strong>
+                <small>小票审核期间暂不可用</small>
+              </section>
+            </div>
+
+            <div class="detail-tabs">
+              <section class="workbench">
+                <div class="section-head">
+                  <div>
+                    <h3>积分明细</h3>
+                    <p>展示该用户所有积分获得、消耗和退回流水</p>
+                  </div>
+                  <button class="btn">导出该用户流水</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>时间</th>
+                        <th>积分变动</th>
+                        <th>来源类型</th>
+                        <th>来源说明</th>
+                        <th>操作人</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>2026-06-14 18:22</td>
+                        <td>+100</td>
+                        <td><span class="tag green">邀请好友注册</span></td>
+                        <td>好友完成实名注册</td>
+                        <td>系统</td>
+                      </tr>
+                      <tr>
+                        <td>2026-06-12 14:03</td>
+                        <td>-380</td>
+                        <td><span class="tag red">兑换扣除</span></td>
+                        <td>兑换探访关爱 · 1次</td>
+                        <td>系统</td>
+                      </tr>
+                      <tr>
+                        <td>2026-06-08 10:36</td>
+                        <td>+200</td>
+                        <td><span class="tag blue">首次购买服务</span></td>
+                        <td>首单完成后发放</td>
+                        <td>系统</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="workbench">
+                <div class="section-head">
+                  <div>
+                    <h3>订单记录</h3>
+                    <p>该用户在积分商城的全部订单</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>订单号</th>
+                        <th>商品</th>
+                        <th>消耗积分</th>
+                        <th>支付金额</th>
+                        <th>状态</th>
+                        <th>下单时间</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>JH20260612001</td>
+                        <td>探访关爱 · 1次</td>
+                        <td>380</td>
+                        <td>1.00元</td>
+                        <td><span class="tag amber">处理中</span></td>
+                        <td>2026-06-12 14:03</td>
+                      </tr>
+                      <tr>
+                        <td>JH20260528018</td>
+                        <td>平台9折优惠券</td>
+                        <td>100</td>
+                        <td>0.00元</td>
+                        <td><span class="tag blue">待核销</span></td>
+                        <td>2026-05-28 20:10</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="workbench">
+                <div class="section-head">
+                  <div>
+                    <h3>优惠券/券码</h3>
+                    <p>该用户已获得的优惠券、券码和核销状态</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>优惠券</th>
+                        <th>券码</th>
+                        <th>状态</th>
+                        <th>有效期</th>
+                        <th>来源订单</th>
+                        <th>核销时间</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>平台9折优惠券</td>
+                        <td>HL20260529-8Q71</td>
+                        <td><span class="tag blue">待核销</span></td>
+                        <td>2026-06-30</td>
+                        <td>JH20260528018</td>
+                        <td>-</td>
+                      </tr>
+                      <tr>
+                        <td>护理服务满减券</td>
+                        <td>HL20260501-2K18</td>
+                        <td><span class="tag green">已核销</span></td>
+                        <td>2026-05-31</td>
+                        <td>JH20260501009</td>
+                        <td>2026-05-18 16:20</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="view hidden" id="merchantsView">
+          <section class="toolbar">
+            <div class="field"><label>搜索商家</label><input placeholder="商家名称、联系人、地址"></div>
+            <div class="field"><label>入驻状态</label><select><option>全部状态</option><option>审核中</option><option>合作中</option><option>已终止</option></select></div>
+            <div class="field"><label>奖励状态</label><select><option>全部</option><option>待结算</option><option>已结算</option><option>未达标</option></select></div>
+            <div class="field"><label>小票状态</label><select><option>全部</option><option>待审核</option><option>已通过</option><option>已拒绝</option></select></div>
+            <button class="btn">查询</button>
+          </section>
+
+          <section class="workbench">
+            <div class="section-head">
+              <div>
+                <h3>商家列表</h3>
+                <p>商家账本独立统计推广消费流水，每满 2 万分触发 200 元奖励</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>商家名称</th>
+                    <th>入驻状态</th>
+                    <th>名下累计积分</th>
+                    <th>当前周期积分</th>
+                    <th>奖励次数</th>
+                    <th>待结算金额</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>春江大药房（阆中）</strong><div class="sub">联系人：李店长 · 2026-04-20入驻</div></td>
+                    <td><span class="tag green">合作中</span></td>
+                    <td>34,800</td>
+                    <td><div class="progress" title="14,800 / 20,000"><i style="--value:74%"></i></div><div class="sub">14,800 / 20,000</div></td>
+                    <td>1次</td>
+                    <td><span class="tag amber">200元待结算</span></td>
+                    <td><div class="row-actions"><button class="btn" data-open="merchant">查看详情</button><button class="btn primary">结算打款</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>康宁社区药房</strong><div class="sub">联系人：周经理 · 2026-05-12入驻</div></td>
+                    <td><span class="tag green">合作中</span></td>
+                    <td>8,620</td>
+                    <td><div class="progress" title="8,620 / 20,000"><i style="--value:43%"></i></div><div class="sub">8,620 / 20,000</div></td>
+                    <td>0次</td>
+                    <td>0元</td>
+                    <td><div class="row-actions"><button class="btn" data-open="merchant">查看详情</button><button class="btn danger">终止合作</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><strong>惠民便民药店</strong><div class="sub">联系人：王女士 · 待补营业执照</div></td>
+                    <td><span class="tag amber">审核中</span></td>
+                    <td>0</td>
+                    <td><div class="progress" title="0 / 20,000"><i style="--value:0%"></i></div><div class="sub">0 / 20,000</div></td>
+                    <td>0次</td>
+                    <td>0元</td>
+                    <td><button class="btn" data-open="merchant">查看详情</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="workbench">
+            <div class="section-head">
+              <div>
+                <h3>小票审核</h3>
+                <p>用户上传小票后积分先冻结，审核通过才正式到账</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>上传用户</th>
+                    <th>上传时间</th>
+                    <th>小票图片</th>
+                    <th>OCR识别商家</th>
+                    <th>识别金额</th>
+                    <th>风险提示</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>刘女士<br><span class="sub">186****7100</span></td>
+                    <td>2026-06-13 17:48</td>
+                    <td><button class="receipt-thumb" data-open="receipt">🧾</button></td>
+                    <td>春江大药房（阆中）</td>
+                    <td>86.00元</td>
+                    <td><span class="tag green">无风险</span></td>
+                    <td><span class="tag amber">待审核</span></td>
+                    <td><button class="btn" data-open="receipt">审核</button></td>
+                  </tr>
+                  <tr>
+                    <td>赵先生<br><span class="sub">137****1208</span></td>
+                    <td>2026-06-13 15:02</td>
+                    <td><button class="receipt-thumb" data-open="receipt">🧾</button></td>
+                    <td>康宁社区药房</td>
+                    <td>628.00元</td>
+                    <td><span class="risk-note">金额偏高，请人工复核</span></td>
+                    <td><span class="tag amber">待审核</span></td>
+                    <td><button class="btn" data-open="receipt">审核</button></td>
+                  </tr>
+                  <tr>
+                    <td>王先生<br><span class="sub">159****3201</span></td>
+                    <td>2026-06-12 11:20</td>
+                    <td><button class="receipt-thumb" data-open="receipt">🧾</button></td>
+                    <td>春江大药房（阆中）</td>
+                    <td>42.00元</td>
+                    <td><span class="tag red">重复凭证</span></td>
+                    <td><span class="tag red">已拒绝</span></td>
+                    <td><button class="btn" data-open="receipt">查看</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="view hidden" id="settingsView">
+          <div class="decision-grid">
+            <div class="decision"><strong>决策 1 已确认</strong><p>上门服务兑换后，系统自动同步到助老微站，并在后台展示同步状态和微站服务单号。</p></div>
+            <div class="decision"><strong>决策 2 已确认</strong><p>远方好物兑换后，对接第三方发货系统，由后台展示发货单状态、物流信息和异常回传。</p></div>
+            <div class="decision"><strong>决策 3 已确认</strong><p>后台先采用单一运营角色，所有运营可处理商品、兑换、积分和异常闭环。</p></div>
+          </div>
+
+          <section class="workbench">
+            <div class="section-head">
+              <div>
+                <h3>单一运营角色</h3>
+                <p>先用一个运营角色覆盖后台动作，高风险操作依靠审计日志和二次确认约束</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>角色</th>
+                    <th>商品</th>
+                    <th>兑换</th>
+                    <th>积分</th>
+                    <th>审计</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>运营</strong></td>
+                    <td>新增、编辑、上下架、删除无订单的草稿</td>
+                    <td>查看同步结果、跟进第三方发货、核销优惠券、取消退积分</td>
+                    <td>查看系统流水、核对兑换扣除和取消退回</td>
+                    <td>记录全部操作人、原因、时间和关联单据</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-live="polite">
+    <div class="drawer-header">
+      <div>
+        <h3 id="drawerTitle">新增商品</h3>
+        <p id="drawerSubtitle">补齐字段后保存为草稿或直接上架</p>
+      </div>
+      <button class="icon-btn" aria-label="关闭" id="closeDrawer">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </aside>
+
+  <div class="toast" id="toast">已保存</div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <section class="modal" id="modalBox" aria-live="polite">
+      <div class="modal-header">
+        <h3 id="modalTitle">确认操作</h3>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </section>
+  </div>
+
+  <template id="productForm">
+    <div class="form-grid">
+      <div class="form-section-title">基本信息</div>
+      <div class="field wide"><label>商品名称</label><input value="探访关爱 · 1次"></div>
+      <div class="field wide"><label>商品描述</label><textarea>服务人员上门探访老人，完成基础健康检测、生活状态记录，并为家属生成探访反馈。</textarea></div>
+      <div class="field"><label>商品分类</label><select><option>上门服务</option><option>远方好物</option><option>优惠券</option></select></div>
+      <div class="field"><label>适用地区</label><select><option>已开通地区</option><option>未开通地区</option><option>全部地区</option></select></div>
+      <div class="field">
+        <label>商品封面图</label>
+        <div class="upload-box">
+          <strong>上传或替换封面图</strong>
+          <span>用于商品列表卡片，建议 1:1 或 4:3。</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>产品背景图</label>
+        <div class="upload-box">
+          <strong>上传或替换背景图</strong>
+          <span>用于商品详情页头图，建议横版大图。</span>
+        </div>
+      </div>
+
+      <div class="form-section-title">价格与库存</div>
+      <div class="field"><label>所需积分</label><input type="number" value="380"></div>
+      <div class="field"><label>需支付金额</label><input value="1.00"></div>
+      <div class="field"><label>原价划线（选填）</label><input value="￥39"></div>
+      <div class="field"><label>支付说明</label><input value="积分抵扣后仍需支付现金"></div>
+      <div class="field"><label>库存数量</label><input value="-1"></div>
+      <div class="field"><label>有效期配置</label><input value="兑换后30天内有效"></div>
+
+      <div class="form-section-title">前台展示配置</div>
+      <div class="field wide"><label>角标文字（选填）</label><input value="限时兑换"></div>
+      <div class="field wide"><label>列表短描述</label><input value="上门约2小时，含健康检测+家书"></div>
+      <div class="field wide"><label>兑换时需要填写地址</label><select><option>是，需要填写收货/服务地址</option><option>否，不需要填写地址</option></select></div>
+      <div class="field wide"><label>上架状态</label><select><option>草稿</option><option selected>上架中</option><option>已下架</option></select></div>
+    </div>
+    <div class="audit">规则：所需积分用于扣减用户积分，需支付金额进入支付订单；两者共同组成前台兑换价格。</div>
+  </template>
+
+  <template id="serviceForm">
+    <div class="form-grid">
+      <div class="field wide"><label>订单号</label><input value="JH20260529001 · 上门理发服务" readonly></div>
+      <div class="field"><label>同步状态</label><select><option>已同步</option><option>同步中</option><option>同步失败</option></select></div>
+      <div class="field"><label>微站服务单号</label><input value="WS-SRV-20260529-018"></div>
+      <div class="field wide"><label>同步备注</label><textarea>兑换后已自动推送助老微站，由微站侧安排区域站长和服务人员。</textarea></div>
+    </div>
+    <div class="audit">同步成功后状态变为处理中；同步失败时进入异常队列，运营可重试同步或取消退积分。</div>
+  </template>
+
+  <template id="shipForm">
+    <div class="form-grid">
+      <div class="field wide"><label>订单号</label><input value="JH20260529002 · 远方健康礼盒" readonly></div>
+      <div class="field"><label>第三方发货状态</label><select><option>已创建发货单</option><option>仓库处理中</option><option>已发货</option><option>回传异常</option></select></div>
+      <div class="field"><label>第三方发货单号</label><input value="SHIP-3P-20260529-2218"></div>
+      <div class="field wide"><label>物流回传</label><textarea>第三方系统回传物流公司和单号后，自动同步给用户。</textarea></div>
+    </div>
+    <div class="audit">兑换后自动创建第三方发货单；后台主要展示发货进度、物流回传和异常处理入口。</div>
+  </template>
+
+  <template id="pointsForm">
+    <div class="form-grid">
+      <div class="field"><label>用户手机号</label><input value="186****7100"></div>
+      <div class="field"><label>调整类型</label><select><option>异常扣除</option><option>取消退回</option></select></div>
+      <div class="field"><label>积分数量</label><input type="number" value="300"></div>
+      <div class="field"><label>来源类型</label><select><option>客诉补偿</option><option>活动奖励</option><option>异常撤销</option></select></div>
+      <div class="field wide"><label>操作原因</label><textarea>兑换取消后退回积分，或异常积分撤销。</textarea></div>
+    </div>
+    <div class="audit">异常处理必须保存操作人、原因、关联凭证，并进入积分流水。</div>
+  </template>
+
+  <template id="adjustForm">
+    <div class="form-grid">
+      <div class="field wide"><label>搜索用户</label><input placeholder="输入手机号或用户ID" value="138****6089 · 陈阿姨家属"></div>
+      <div class="field"><label>调整类型</label><select><option>增加</option><option>扣减</option></select></div>
+      <div class="field"><label>调整积分数</label><input type="number" value="100" max="10000"></div>
+      <div class="field wide"><label>调整原因</label><textarea>用户兑换异常取消后，按客服工单补回积分。</textarea></div>
+    </div>
+    <div class="audit">操作将记录至审计日志，不可撤销。调整原因至少 10 个字。</div>
+  </template>
+
+  <template id="merchantDetailForm">
+    <div class="form-grid">
+      <div class="form-section-title">基础信息</div>
+      <div class="field wide"><label>商家名称</label><input value="春江大药房（阆中）" readonly></div>
+      <div class="field"><label>联系人</label><input value="李店长" readonly></div>
+      <div class="field"><label>联系电话</label><input value="138****2190" readonly></div>
+      <div class="field wide"><label>地址</label><input value="阆中市七里新区春江路 18 号" readonly></div>
+      <div class="field"><label>营业执照</label><input value="已上传，审核通过" readonly></div>
+      <div class="field"><label>入驻时间</label><input value="2026-04-20" readonly></div>
+
+      <div class="form-section-title">积分进度</div>
+      <div class="field wide">
+        <label>当前周期进度</label>
+        <div class="progress"><i style="--value:74%"></i></div>
+        <div class="sub">14,800 / 20,000，距离下次奖励还差 5,200 分</div>
+      </div>
+
+      <div class="form-section-title">奖励记录</div>
+      <div class="audit">2026-06-01 达标 20,000 分，奖励 200 元，状态：待结算</div>
+      <div class="audit">累计积分只增不减，用户消耗积分不影响商家账本。</div>
+
+      <div class="form-section-title">关联小票</div>
+      <div class="audit">近 30 天小票 126 张，通过 118 张，拒绝 8 张，带来流水积分 14,800。</div>
+    </div>
+  </template>
+
+  <template id="receiptAuditForm">
+    <div class="form-grid">
+      <div class="form-section-title">OCR 识别结果</div>
+      <div class="field"><label>上传用户</label><input value="刘女士 · 186****7100" readonly></div>
+      <div class="field"><label>上传时间</label><input value="2026-06-13 17:48" readonly></div>
+      <div class="field"><label>识别商家</label><input value="春江大药房（阆中）"></div>
+      <div class="field"><label>识别金额</label><input value="86.00"></div>
+      <div class="field wide"><label>小票图片</label><div class="upload-box"><strong>🧾 小票缩略图</strong><span>点击可放大查看原始凭证</span></div></div>
+
+      <div class="form-section-title">审核确认</div>
+      <div class="field"><label>确认金额</label><input value="86.00"></div>
+      <div class="field"><label>审核结果</label><select><option>通过</option><option>拒绝</option></select></div>
+      <div class="field wide"><label>拒绝原因</label><textarea placeholder="拒绝时必填"></textarea></div>
+    </div>
+    <div class="audit">防作弊提示：同一用户今日已上传 2 张；未发现重复单据；单张金额未超过 500 元。</div>
+  </template>
+
+  <template id="cancelForm">
+    <div class="form-grid">
+      <div class="field wide"><label>取消对象</label><input value="JH20260529001 · 上门理发服务" readonly></div>
+      <div class="field"><label>退回积分</label><input value="1200"></div>
+      <div class="field"><label>取消原因</label><select><option>用户主动取消</option><option>服务无法履约</option><option>库存异常</option></select></div>
+      <div class="field wide"><label>备注</label><textarea>取消后积分原路退回，现金部分按支付渠道退款，并保留订单记录。</textarea></div>
+    </div>
+    <div class="audit">取消订单会新增积分退回流水；如已付款，同步生成退款单，原订单状态变为已关闭或退款中。</div>
+  </template>
+
+  <template id="couponForm">
+    <div class="form-grid">
+      <div class="field wide"><label>券码</label><input value="HL20260529-8Q71" readonly></div>
+      <div class="field"><label>核销状态</label><select><option>待核销</option><option>已核销</option><option>已失效</option></select></div>
+      <div class="field"><label>有效期</label><input value="2026-06-30"></div>
+      <div class="field wide"><label>核销说明</label><textarea>用户到店或线上下单时使用券码抵扣。</textarea></div>
+    </div>
+    <div class="audit">优惠券兑换后可自动生成券码，运营可查看状态并手动标记核销。</div>
+  </template>
+
+  <script>
+    const pageMeta = {
+      dashboard: ["运营总览", "商品、订单、积分三条线的待办入口"],
+      products: ["商品管理", "新增、编辑、上下架商品，并配置积分+现金价格与库存"],
+      orders: ["订单管理", "处理支付、履约、核销、退款售后和异常订单"],
+      points: ["积分记录", "查看积分流水，核对来源和兑换扣除"],
+      users: ["用户资产", "查询每个参与用户的积分、订单和优惠券明细"],
+      merchants: ["商家管理", "查看推广合伙人的流水积分、奖励结算和小票审核"],
+      settings: ["权限与规则", "自动同步、第三方发货、单一运营角色的后台边界"]
+    };
+
+    const pageActions = {
+      dashboard: "",
+      products: `<button class="btn primary" data-open="product">＋ 新增商品</button>`,
+      orders: `<button class="btn">导出订单</button>`,
+      points: `<button class="btn" data-open="adjust">人工调整积分</button><button class="btn">导出流水</button>`,
+      users: `<button class="btn">导出用户资产</button>`,
+      merchants: `<button class="btn">导出商家数据</button>`,
+      settings: ""
+    };
+
+    const drawerConfig = {
+      product: ["新增商品", "补齐字段后保存为草稿或直接上架", "productForm", "保存草稿", "保存并上架"],
+      service: ["助老微站同步详情", "查看自动同步状态和微站服务单", "serviceForm", "关闭", "重试同步"],
+      ship: ["第三方发货单", "查看第三方发货系统回传状态", "shipForm", "关闭", "刷新状态"],
+      points: ["积分异常处理", "用于取消退回或异常积分撤销", "pointsForm", "取消", "提交处理"],
+      adjust: ["人工调整积分", "操作将记录至审计日志，不可撤销", "adjustForm", "取消", "确认调整"],
+      merchant: ["商家详情", "独立统计商家推广流水积分和奖励结算", "merchantDetailForm", "关闭", "结算打款"],
+      receipt: ["小票审核", "核对 OCR 识别结果和防作弊提示", "receiptAuditForm", "拒绝", "通过审核"],
+      cancel: ["取消订单并退款退积分", "保留订单记录，同时生成积分退回与现金退款流水", "cancelForm", "返回", "确认取消"],
+      coupon: ["优惠券详情", "查看券码和核销状态", "couponForm", "关闭", "更新状态"]
+    };
+
+    const views = document.querySelectorAll(".view");
+    const navButtons = document.querySelectorAll(".nav button");
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    const topActions = document.getElementById("topActions");
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerSubtitle = document.getElementById("drawerSubtitle");
+    const drawerBody = document.getElementById("drawerBody");
+    const drawerFooter = document.getElementById("drawerFooter");
+    const toast = document.getElementById("toast");
+    const userListPanel = document.getElementById("userListPanel");
+    const userDetailPanel = document.getElementById("userDetailPanel");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalFooter = document.getElementById("modalFooter");
+
+    function switchView(view) {
+      navButtons.forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+      views.forEach((panel) => panel.classList.toggle("hidden", panel.id !== `${view}View`));
+      pageTitle.textContent = pageMeta[view][0];
+      pageSubtitle.textContent = pageMeta[view][1];
+      topActions.innerHTML = pageActions[view];
+      const activeBadge = document.querySelector(`.nav button[data-view="${view}"] .badge`);
+      if (activeBadge) activeBadge.textContent = Math.max(0, Number(activeBadge.textContent) - 1);
+      if (view === "users") {
+        userListPanel.classList.remove("hidden");
+        userDetailPanel.classList.add("hidden");
+      }
+    }
+
+    function openDrawer(type) {
+      const [title, subtitle, templateId, secondary, primary] = drawerConfig[type];
+      drawer.dataset.type = type;
+      drawerTitle.textContent = title;
+      drawerSubtitle.textContent = subtitle;
+      drawerBody.innerHTML = "";
+      drawerBody.append(document.getElementById(templateId).content.cloneNode(true));
+      drawerFooter.innerHTML = `
+        <button class="btn" data-close>${secondary}</button>
+        <button class="btn primary" data-save>${primary}</button>
+      `;
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.className = "toast show";
+      if (message.includes("失败") || message.includes("异常")) toast.classList.add("error");
+      if (message.includes("导出")) toast.classList.add("info");
+      window.setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function openModal(title, body, actions = []) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = body;
+      modalFooter.innerHTML = actions.map((action) => `<button class="btn ${action.kind || ""}" data-modal-action="${action.id}">${action.label}</button>`).join("");
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    function openUserDrawer() {
+      drawer.dataset.type = "user";
+      drawerTitle.textContent = "用户资产详情";
+      drawerSubtitle.textContent = "该用户的积分流水、订单记录和优惠券券码";
+      drawerBody.innerHTML = userDetailPanel.innerHTML.replace('id="backToUsers"', 'data-close');
+      drawerFooter.innerHTML = `<button class="btn" data-close>关闭</button>`;
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+
+    function filterProducts() {
+      const keyword = document.querySelector('[data-filter="product"]').value.trim().toLowerCase();
+      const selects = document.querySelectorAll("#productsView .product-toolbar select");
+      const category = selects[0].value;
+      const status = selects[1].value;
+      const area = selects[2].value;
+      document.querySelectorAll("#productTable tbody tr").forEach((row) => {
+        const text = row.textContent.toLowerCase();
+        const okKeyword = !keyword || text.includes(keyword);
+        const okCategory = category === "全部分类" || row.textContent.includes(category);
+        const okStatus = status === "全部状态" || row.textContent.includes(status);
+        const okArea = area === "全部地区" || row.textContent.includes(area);
+        row.style.display = okKeyword && okCategory && okStatus && okArea ? "" : "none";
+      });
+    }
+
+    function confirmOffShelf(button) {
+      const row = button.closest("tr");
+      const name = row.querySelector("strong")?.textContent || "该商品";
+      openModal("确认下架", `确认下架「${name}」？<br>下架后用户无法兑换，已产生订单不受影响。`, [
+        { id: "cancel", label: "取消" },
+        { id: "offshelf", label: "确认下架", kind: "danger" }
+      ]);
+      modalBackdrop.dataset.targetName = name;
+      modalBackdrop._targetRow = row;
+    }
+
+    function openRuleDetail(rule) {
+      const copy = {
+        "商品上架": "商品必须完成基本信息、前台图片、积分+现金价格、库存和有效期配置后才能上架。库存为 0 时前台展示已抢光。",
+        "兑换履约": "不同分类对应不同履约方式：上门服务自动同步助老微站，远方好物推送第三方发货系统，优惠券生成券码并进入待核销。",
+        "积分流水": "积分来源和兑换扣除均由系统生成流水，用户资产详情可按人查看全部明细，便于处理客诉和对账。",
+        "异常闭环": "取消订单时退回积分；现金部分按支付渠道退款。已有订单的商品只能下架，不能直接删除。"
+      };
+      openModal(rule, copy[rule] || "暂无说明", [{ id: "cancel", label: "知道了", kind: "primary" }]);
+    }
+
+    function insertProductRow() {
+      const tbody = document.querySelector("#productTable tbody");
+      const row = document.createElement("tr");
+      row.className = "new-row";
+      row.innerHTML = `
+        <td><div class="name-cell"><div class="product-thumb">✨</div><div><strong>新建商品 · 演示</strong><div class="sub">刚刚保存 · 前台展示配置已完成</div></div></div></td>
+        <td>上门服务</td>
+        <td><span class="tag green">已开通</span></td>
+        <td><span class="points-price">380分+1元</span></td>
+        <td>不限量</td>
+        <td>0</td>
+        <td><span class="tag green">上架中</span></td>
+        <td><div class="row-actions"><button class="text-action" data-open="product">编辑</button><button class="text-action danger">下架</button></div></td>
+      `;
+      tbody.prepend(row);
+    }
+
+    function insertAdjustRow() {
+      const tbody = document.querySelector("#pointsView tbody");
+      const row = document.createElement("tr");
+      row.className = "new-row";
+      row.innerHTML = `
+        <td>陈阿姨家属<br><span class="sub">138****6089</span></td>
+        <td>+100</td>
+        <td><span class="tag gray">人工调整</span></td>
+        <td>客服工单处理，运营人工调整</td>
+        <td>${new Date().toLocaleString("zh-CN", { hour12: false })}</td>
+        <td>运营</td>
+      `;
+      tbody.prepend(row);
+    }
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => switchView(button.dataset.view));
+    });
+
+    document.querySelectorAll("[data-view-jump]").forEach((button) => {
+      button.addEventListener("click", () => switchView(button.dataset.viewJump));
+    });
+
+    document.addEventListener("click", (event) => {
+      const openButton = event.target.closest("[data-open]");
+      if (openButton) openDrawer(openButton.dataset.open);
+      if (event.target.textContent.trim().includes("导出订单")) {
+        openModal("导出订单", `
+          <div class="field"><label>时间范围</label><select><option>近7天</option><option>近30天</option><option>本月</option></select></div>
+          <div class="field"><label>文件格式</label><select><option>Excel</option><option>CSV</option></select></div>
+          <div class="field"><label>导出字段</label><select><option>全部字段</option><option>基础字段</option><option>含物流与券码</option></select></div>
+        `, [{ id: "cancel", label: "取消" }, { id: "export", label: "确认导出", kind: "primary" }]);
+      }
+      if (event.target.matches("[data-close]")) closeDrawer();
+      if (event.target.matches("[data-save]")) {
+        if (drawer.dataset.type === "product") insertProductRow();
+        if (drawer.dataset.type === "adjust") insertAdjustRow();
+        closeDrawer();
+        showToast("✓ 操作已记录到原型流程");
+      }
+      const ruleButton = event.target.closest(".rule-detail");
+      if (ruleButton) openRuleDetail(ruleButton.closest(".rule-card").dataset.rule);
+      const priorityCard = event.target.closest(".priority-card");
+      if (priorityCard && !event.target.closest("button")) {
+        const type = priorityCard.querySelector(".tag")?.textContent || "";
+        if (type.includes("上门")) openDrawer("service");
+        else if (type.includes("远方")) openDrawer("ship");
+        else openDrawer("coupon");
+      }
+      const textAction = event.target.closest(".text-action");
+      if (textAction && textAction.textContent.includes("下架")) confirmOffShelf(textAction);
+      const userDetailButton = event.target.closest("[data-user-detail]");
+      if (userDetailButton) openUserDrawer();
+      const modalAction = event.target.closest("[data-modal-action]");
+      if (modalAction) {
+        const action = modalAction.dataset.modalAction;
+        if (action === "offshelf" && modalBackdrop._targetRow) {
+          const statusCell = modalBackdrop._targetRow.querySelector("td:nth-last-child(2)");
+          if (statusCell) statusCell.innerHTML = '<span class="tag gray">已下架</span>';
+          closeModal();
+          showToast("✓ 商品已下架");
+        } else if (action === "export") {
+          modalAction.textContent = "导出中...";
+          modalAction.disabled = true;
+          window.setTimeout(() => {
+            closeModal();
+            showToast("导出成功，文件已下载");
+          }, 1200);
+        } else {
+          closeModal();
+        }
+      }
+    });
+
+    document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll(".segmented button").forEach((button) => {
+      button.addEventListener("click", () => {
+        button.parentElement.querySelectorAll("button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        if (button.closest("#ordersView")) {
+          const tab = button.textContent.trim();
+          document.querySelectorAll("#ordersView tbody tr").forEach((row) => {
+            const text = row.textContent;
+          const visible = tab === "待履约" ? /待安排|待发货|待核销/.test(text)
+              : tab === "待支付" ? /待支付/.test(text)
+              : tab === "支付异常" ? /支付失败|支付中|已关闭|已撤销/.test(text)
+              : tab === "履约中" ? /处理中|已发货/.test(text)
+              : tab === "物流中" ? /已发货|物流/.test(text)
+              : tab === "退款售后" ? /退款中|已退款|服务取消/.test(text)
+              : tab === "已完成" ? /已完成|已核销/.test(text)
+              : /异常|退分失败|支付失败|待释放积分/.test(text);
+            row.style.display = visible ? "" : "none";
+            row.style.animation = visible ? "rowFlash 0.3s ease" : "";
+          });
+        }
+        showToast(`已切换到：${button.textContent}`);
+      });
+    });
+
+    document.querySelectorAll("#pointsView tbody td:first-child").forEach((cell) => {
+      cell.style.cursor = "pointer";
+      cell.addEventListener("click", () => {
+        switchView("users");
+        openUserDrawer();
+      });
+    });
+
+    document.querySelector('[data-filter="product"]').addEventListener("input", filterProducts);
+    document.querySelectorAll("#productsView .product-toolbar select").forEach((select) => {
+      select.addEventListener("change", filterProducts);
+    });
+
+    document.getElementById("backToUsers").addEventListener("click", () => {
+      userDetailPanel.classList.add("hidden");
+      userListPanel.classList.remove("hidden");
+      pageSubtitle.textContent = pageMeta.users[1];
+    });
+
+    modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === modalBackdrop) closeModal();
+    });
+  </script>
+</body>
+</html>
